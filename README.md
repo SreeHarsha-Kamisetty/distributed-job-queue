@@ -49,10 +49,32 @@ npm run worker:dev
 - `npm run worker:dev` - start worker in watch mode
 - `npm run build` - compile TypeScript
 - `npm run typecheck` - run TypeScript checks
+- `npm test` - run route tests
 - `npm run migrate:latest` - apply migrations
 - `npm run migrate:rollback` - rollback last migration
+- `npm run verify:api` - run a basic API verification flow against a running service
 - `npm run docker:up` - run full Docker setup
 - `npm run docker:down` - stop and remove Docker volumes
+
+## API Verification
+
+Start the stack:
+
+```bash
+docker compose up --build
+```
+
+In another terminal:
+
+```bash
+npm run verify:api
+```
+
+Override the service URL:
+
+```bash
+DISTRIBUTED_JOB_QUEUE_SERVICE_URL=http://localhost:3000 npm run verify:api
+```
 
 ## Postman
 
