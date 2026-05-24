@@ -1,6 +1,6 @@
 import "dotenv/config";
 
-function required(name: string, fallback?: string): string {
+function required(name, fallback) {
   const value = process.env[name] ?? fallback;
 
   if (!value) {
