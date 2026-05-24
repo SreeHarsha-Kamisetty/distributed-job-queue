@@ -1,0 +1,215 @@
+{
+  "info": {
+    "name": "Distributed Job Queue",
+    "description": "Postman collection for the distributed-job-queue service.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "distributed-job-queue-service-url",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "queue-name",
+      "value": "default",
+      "type": "string"
+    },
+    {
+      "key": "queue-id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "job-id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "worker-id",
+      "value": "worker-local-1",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{distributed-job-queue-service-url}}/health",
+              "host": ["{{distributed-job-queue-service-url}}"],
+              "path": ["health"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Queues",
+      "item": [
+        {
+          "name": "Create Queue",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"emails\",\n  \"maxAttempts\": 3,\n  \"visibilityTimeoutSeconds\": 60\n}"
+            },
+            "url": {
+              "raw": "{{distributed-job-queue-service-url}}/queues",
+              "host": ["{{distributed-job-queue-service-url}}"],
+              "path": ["queues"]
+            }
+          }
+        },
+        {
+          "name": "List Queues",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{distributed-job-queue-service-url}}/queues",
+              "host": ["{{distributed-job-queue-service-url}}"],
+              "path": ["queues"]
+            }
+          }
+        },
+        {
+          "name": "Get Queue By ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{distributed-job-queue-service-url}}/queues/{{queue-id}}",
+              "host": ["{{distributed-job-queue-service-url}}"],
+              "path": ["queues", "{{queue-id}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Jobs",
+      "item": [
+        {
+          "name": "Create Job",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"email.send\",\n  \"payload\": {\n    \"to\": \"harsha@example.com\",\n    \"subject\": \"Welcome\"\n  },\n  \"priority\": 1\n}"
+            },
+            "url": {
+              "raw": "{{distributed-job-queue-service-url}}/queues/{{queue-name}}/jobs",
+              "host": ["{{distributed-job-queue-service-url}}"],
+              "path": ["queues", "{{queue-name}}", "jobs"]
+            }
+          }
+        },
+        {
+          "name": "List Jobs For Queue",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{distributed-job-queue-service-url}}/queues/{{queue-name}}/jobs",
+              "host": ["{{distributed-job-queue-service-url}}"],
+              "path": ["queues", "{{queue-name}}", "jobs"]
+            }
+          }
+        },
+        {
+          "name": "Get Job By ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{distributed-job-queue-service-url}}/jobs/{{job-id}}",
+              "host": ["{{distributed-job-queue-service-url}}"],
+              "path": ["jobs", "{{job-id}}"]
+            }
+          }
+        },
+        {
+          "name": "Retry Job",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{distributed-job-queue-service-url}}/jobs/{{job-id}}/retry",
+              "host": ["{{distributed-job-queue-service-url}}"],
+              "path": ["jobs", "{{job-id}}", "retry"]
+            }
+          }
+        },
+        {
+          "name": "Cancel Job",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{distributed-job-queue-service-url}}/jobs/{{job-id}}/cancel",
+              "host": ["{{distributed-job-queue-service-url}}"],
+              "path": ["jobs", "{{job-id}}", "cancel"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Workers",
+      "item": [
+        {
+          "name": "List Workers",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{distributed-job-queue-service-url}}/workers",
+              "host": ["{{distributed-job-queue-service-url}}"],
+              "path": ["workers"]
+            }
+          }
+        },
+        {
+          "name": "Worker Heartbeat",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"workerId\": \"{{worker-id}}\"\n}"
+            },
+            "url": {
+              "raw": "{{distributed-job-queue-service-url}}/workers/heartbeat",
+              "host": ["{{distributed-job-queue-service-url}}"],
+              "path": ["workers", "heartbeat"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
