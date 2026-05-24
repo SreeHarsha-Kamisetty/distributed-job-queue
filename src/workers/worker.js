@@ -1,21 +1,19 @@
 import { setTimeout as sleep } from "node:timers/promises";
-import { env } from "../config/env";
-import { closeDb } from "../db/knex";
+import { env } from "../config/env.js";
+import { closeDb } from "../db/knex.js";
 import {
   claimNextJob,
   markJobFailed,
   markJobSucceeded,
-  recoverExpiredJobs,
-  type Job
-} from "../modules/jobs/job.repository";
-import { markWorkerOffline, upsertWorkerHeartbeat } from "../modules/workers/worker.repository";
+  recoverExpiredJobs
+} from "../modules/jobs/job.repository.js";
+import { markWorkerOffline, upsertWorkerHeartbeat } from "../modules/workers/worker.repository.js";
 
 let shuttingDown = false;
 
-async function executeJob(job: Job): Promise<void> {
+async function executeJob(job) {
   console.log(`processing job ${job.id} type=${job.type}`);
 
-  // Replace this switch with real handlers as the project grows.
   switch (job.type) {
     case "email.send":
     case "demo.noop":
@@ -27,7 +25,7 @@ async function executeJob(job: Job): Promise<void> {
   }
 }
 
-async function runWorker(): Promise<void> {
+async function runWorker() {
   console.log(`worker ${env.workerId} listening on queue ${env.workerQueue}`);
 
   while (!shuttingDown) {
@@ -50,7 +48,7 @@ async function runWorker(): Promise<void> {
   }
 }
 
-async function shutdown(): Promise<void> {
+async function shutdown() {
   shuttingDown = true;
   await markWorkerOffline(env.workerId);
   await closeDb();

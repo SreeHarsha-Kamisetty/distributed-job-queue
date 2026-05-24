@@ -1,8 +1,8 @@
-import { env } from "./config/env";
-import { closeDb } from "./db/knex";
-import { buildApp } from "./app";
+import { env } from "./config/env.js";
+import { closeDb } from "./db/knex.js";
+import { buildApp } from "./app.js";
 
-async function main(): Promise<void> {
+async function main() {
   const app = await buildApp();
 
   const shutdown = async () => {

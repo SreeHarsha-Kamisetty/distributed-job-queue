@@ -1,11 +1,11 @@
 import sensible from "@fastify/sensible";
-import Fastify, { type FastifyError, type FastifyInstance } from "fastify";
-import { healthRoutes } from "./modules/health/health.routes";
-import { jobRoutes } from "./modules/jobs/job.routes";
-import { queueRoutes } from "./modules/queues/queue.routes";
-import { workerRoutes } from "./modules/workers/worker.routes";
+import Fastify from "fastify";
+import { healthRoutes } from "./modules/health/health.routes.js";
+import { jobRoutes } from "./modules/jobs/job.routes.js";
+import { queueRoutes } from "./modules/queues/queue.routes.js";
+import { workerRoutes } from "./modules/workers/worker.routes.js";
 
-export async function buildApp(): Promise<FastifyInstance> {
+export async function buildApp() {
   const app = Fastify({
     logger: true
   });
@@ -16,7 +16,7 @@ export async function buildApp(): Promise<FastifyInstance> {
   await app.register(jobRoutes);
   await app.register(workerRoutes);
 
-  app.setErrorHandler((error: FastifyError, request, reply) => {
+  app.setErrorHandler((error, request, reply) => {
     request.log.error(error);
 
     if (error.statusCode) {

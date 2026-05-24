@@ -1,8 +1,9 @@
-require("dotenv").config();
+import "dotenv/config";
 
 const connection = process.env.DATABASE_URL || "postgres://jobqueue:jobqueue@localhost:5432/jobqueue";
 
-module.exports = {
+/** @type {import('knex').Knex.Config} */
+export default {
   client: "pg",
   connection,
   pool: {

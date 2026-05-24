@@ -1,17 +1,20 @@
 import js from "@eslint/js";
-import tseslint from "typescript-eslint";
 
-export default tseslint.config(
+export default [
   js.configs.recommended,
-  ...tseslint.configs.recommended,
   {
-    files: ["src/**/*.ts"],
+    files: ["src/**/*.js"],
     languageOptions: {
       ecmaVersion: 2022,
-      sourceType: "commonjs"
+      sourceType: "module",
+      globals: {
+        process: "readonly",
+        console: "readonly"
+      }
     },
     rules: {
-      "@typescript-eslint/no-explicit-any": "error"
+      "no-unused-vars": ["error", { argsIgnorePattern: "^_" }],
+      "no-undef": "error"
     }
   }
-);
+];

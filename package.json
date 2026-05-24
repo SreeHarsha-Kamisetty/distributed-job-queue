@@ -2,18 +2,19 @@
   "name": "distributed-job-queue",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
   "description": "Distributed job queue API built with Fastify, PostgreSQL, and Knex.",
-  "main": "dist/server.js",
+  "main": "src/server.js",
   "scripts": {
-    "dev": "tsx watch src/server.ts",
-    "worker:dev": "tsx watch src/workers/worker.ts",
-    "build": "tsc -p tsconfig.json",
-    "start": "node dist/server.js",
-    "worker:start": "node dist/workers/worker.js",
-    "typecheck": "tsc --noEmit",
-    "lint": "eslint src --ext .ts",
+    "dev": "node --watch src/server.js",
+    "worker:dev": "node --watch src/workers/worker.js",
+    "start": "node src/server.js",
+    "worker:start": "node src/workers/worker.js",
+    "lint": "eslint src",
+    "test": "vitest run",
     "migrate:latest": "knex migrate:latest",
     "migrate:rollback": "knex migrate:rollback",
+    "verify:api": "node scripts/verify-api.mjs",
     "docker:up": "docker compose up --build",
     "docker:down": "docker compose down -v",
     "docker:logs": "docker compose logs -f"
@@ -27,11 +28,8 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.39.1",
-    "@types/node": "^24.10.1",
     "eslint": "^9.39.1",
-    "tsx": "^4.20.6",
-    "typescript": "^5.9.3",
-    "typescript-eslint": "^8.48.0"
+    "vitest": "^4.1.7"
   },
   "engines": {
     "node": ">=22"
