@@ -4,13 +4,13 @@ const workerProperties = {
   status: { type: "string", enum: ["online", "offline"] },
   last_heartbeat_at: { type: "string", format: "date-time" },
   started_at: { type: "string", format: "date-time" }
-} as const;
+};
 
 const workerObjectSchema = {
   type: "object",
   required: ["id", "hostname", "status", "last_heartbeat_at", "started_at"],
   properties: workerProperties
-} as const;
+};
 
 export const workerSchemas = {
   listWorkers: {
@@ -46,4 +46,4 @@ export const workerSchemas = {
       }
     }
   }
-} as const;
+};
