@@ -1,14 +1,13 @@
-import type { FastifyInstance } from "fastify";
-import { createQueue, findQueueById, listQueues } from "./queue.repository";
-import { queueSchemas } from "./queue.schemas";
+import { createQueue, findQueueById, listQueues } from "./queue.repository.js";
+import { queueSchemas } from "./queue.schemas.js";
 
-export async function queueRoutes(app: FastifyInstance): Promise<void> {
+export async function queueRoutes(app) {
   app.get("/queues", { schema: queueSchemas.listQueues }, async () => {
     return { data: await listQueues() };
   });
 
   app.get("/queues/:id", { schema: queueSchemas.getQueue }, async (request, reply) => {
-    const { id } = request.params as { id: string };
+    const { id } = request.params;
     const queue = await findQueueById(id);
 
     if (!queue) {
@@ -19,12 +18,7 @@ export async function queueRoutes(app: FastifyInstance): Promise<void> {
   });
 
   app.post("/queues", { schema: queueSchemas.createQueue }, async (request, reply) => {
-    const queue = await createQueue(request.body as {
-      name: string;
-      maxAttempts?: number;
-      visibilityTimeoutSeconds?: number;
-    });
-
+    const queue = await createQueue(request.body);
     return reply.code(201).send({ data: queue });
   });
 }

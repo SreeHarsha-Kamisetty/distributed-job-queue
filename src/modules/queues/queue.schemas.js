@@ -4,7 +4,7 @@ const queueProperties = {
   max_attempts: { type: "integer" },
   visibility_timeout_seconds: { type: "integer" },
   created_at: { type: "string", format: "date-time" }
-} as const;
+};
 
 const queueResponse = {
   type: "object",
@@ -16,7 +16,7 @@ const queueResponse = {
       properties: queueProperties
     }
   }
-} as const;
+};
 
 export const queueSchemas = {
   listQueues: {
@@ -64,4 +64,4 @@ export const queueSchemas = {
       201: queueResponse
     }
   }
-} as const;
+};
