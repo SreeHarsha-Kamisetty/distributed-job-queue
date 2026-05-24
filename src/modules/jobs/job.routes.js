@@ -1,24 +1,17 @@
-import type { FastifyInstance } from "fastify";
-import { findQueueByName } from "../queues/queue.repository";
-import { cancelJob, createJob, findJobById, listJobsForQueue, retryJob } from "./job.repository";
-import { jobSchemas } from "./job.schemas";
+import { findQueueByName } from "../queues/queue.repository.js";
+import { cancelJob, createJob, findJobById, listJobsForQueue, retryJob } from "./job.repository.js";
+import { jobSchemas } from "./job.schemas.js";
 
-export async function jobRoutes(app: FastifyInstance): Promise<void> {
+export async function jobRoutes(app) {
   app.post("/queues/:queueName/jobs", { schema: jobSchemas.createJob }, async (request, reply) => {
-    const { queueName } = request.params as { queueName: string };
+    const { queueName } = request.params;
     const queue = await findQueueByName(queueName);
 
     if (!queue) {
       return reply.notFound("Queue not found");
     }
 
-    const body = request.body as {
-      type: string;
-      payload?: Record<string, unknown>;
-      priority?: number;
-      runAt?: string;
-      maxAttempts?: number;
-    };
+    const body = request.body;
 
     const job = await createJob({
       queue,
@@ -33,7 +26,7 @@ export async function jobRoutes(app: FastifyInstance): Promise<void> {
   });
 
   app.get("/queues/:queueName/jobs", { schema: jobSchemas.listJobsForQueue }, async (request, reply) => {
-    const { queueName } = request.params as { queueName: string };
+    const { queueName } = request.params;
     const queue = await findQueueByName(queueName);
 
     if (!queue) {
@@ -44,7 +37,7 @@ export async function jobRoutes(app: FastifyInstance): Promise<void> {
   });
 
   app.get("/jobs/:id", { schema: jobSchemas.getJob }, async (request, reply) => {
-    const { id } = request.params as { id: string };
+    const { id } = request.params;
     const job = await findJobById(id);
 
     if (!job) {
@@ -55,7 +48,7 @@ export async function jobRoutes(app: FastifyInstance): Promise<void> {
   });
 
   app.post("/jobs/:id/retry", { schema: jobSchemas.retryJob }, async (request, reply) => {
-    const { id } = request.params as { id: string };
+    const { id } = request.params;
     const job = await retryJob(id);
 
     if (!job) {
@@ -66,7 +59,7 @@ export async function jobRoutes(app: FastifyInstance): Promise<void> {
   });
 
   app.post("/jobs/:id/cancel", { schema: jobSchemas.cancelJob }, async (request, reply) => {
-    const { id } = request.params as { id: string };
+    const { id } = request.params;
     const job = await cancelJob(id);
 
     if (!job) {

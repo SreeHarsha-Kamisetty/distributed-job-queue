@@ -4,7 +4,7 @@ const uuidParamSchema = {
   properties: {
     id: { type: "string", format: "uuid" }
   }
-} as const;
+};
 
 const queueNameParamSchema = {
   type: "object",
@@ -12,7 +12,7 @@ const queueNameParamSchema = {
   properties: {
     queueName: { type: "string", minLength: 1, maxLength: 100 }
   }
-} as const;
+};
 
 const jobProperties = {
   id: { type: "string", format: "uuid" },
@@ -33,7 +33,7 @@ const jobProperties = {
   created_at: { type: "string", format: "date-time" },
   updated_at: { type: "string", format: "date-time" },
   completed_at: { type: ["string", "null"], format: "date-time" }
-} as const;
+};
 
 const jobRequiredFields = [
   "id",
@@ -47,13 +47,13 @@ const jobRequiredFields = [
   "run_at",
   "created_at",
   "updated_at"
-] as const;
+];
 
 const jobObjectSchema = {
   type: "object",
   required: jobRequiredFields,
   properties: jobProperties
-} as const;
+};
 
 const jobResponse = {
   type: "object",
@@ -61,7 +61,7 @@ const jobResponse = {
   properties: {
     data: jobObjectSchema
   }
-} as const;
+};
 
 export const jobSchemas = {
   createJob: {
@@ -119,4 +119,4 @@ export const jobSchemas = {
       200: jobResponse
     }
   }
-} as const;
+};

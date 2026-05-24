@@ -1,35 +1,8 @@
-import { db } from "../../db/knex";
-import { findQueueByName, type Queue } from "../queues/queue.repository";
+import { db } from "../../db/knex.js";
+import { findQueueByName } from "../queues/queue.repository.js";
 
-export type JobStatus = "pending" | "running" | "succeeded" | "failed" | "dead" | "cancelled";
-
-export type Job = {
-  id: string;
-  queue_id: string;
-  type: string;
-  payload: unknown;
-  status: JobStatus;
-  priority: number;
-  attempts: number;
-  max_attempts: number;
-  run_at: Date;
-  locked_by: string | null;
-  locked_until: Date | null;
-  last_error: string | null;
-  created_at: Date;
-  updated_at: Date;
-  completed_at: Date | null;
-};
-
-export async function createJob(input: {
-  queue: Queue;
-  type: string;
-  payload: unknown;
-  priority?: number;
-  runAt?: string;
-  maxAttempts?: number;
-}): Promise<Job> {
-  const [job] = await db<Job>("jobs")
+export async function createJob(input) {
+  const [job] = await db("jobs")
     .insert({
       queue_id: input.queue.id,
       type: input.type,
@@ -43,16 +16,16 @@ export async function createJob(input: {
   return job;
 }
 
-export async function findJobById(id: string): Promise<Job | undefined> {
-  return db<Job>("jobs").where({ id }).first();
+export async function findJobById(id) {
+  return db("jobs").where({ id }).first();
 }
 
-export async function listJobsForQueue(queueId: string): Promise<Job[]> {
-  return db<Job>("jobs").where({ queue_id: queueId }).orderBy("created_at", "desc").limit(100);
+export async function listJobsForQueue(queueId) {
+  return db("jobs").where({ queue_id: queueId }).orderBy("created_at", "desc").limit(100);
 }
 
-export async function cancelJob(id: string): Promise<Job | undefined> {
-  const [job] = await db<Job>("jobs")
+export async function cancelJob(id) {
+  const [job] = await db("jobs")
     .where({ id, status: "pending" })
     .update({
       status: "cancelled",
@@ -64,8 +37,8 @@ export async function cancelJob(id: string): Promise<Job | undefined> {
   return job;
 }
 
-export async function retryJob(id: string): Promise<Job | undefined> {
-  const [job] = await db<Job>("jobs")
+export async function retryJob(id) {
+  const [job] = await db("jobs")
     .whereIn("status", ["failed", "dead"])
     .andWhere({ id })
     .update({
@@ -82,7 +55,7 @@ export async function retryJob(id: string): Promise<Job | undefined> {
   return job;
 }
 
-export async function claimNextJob(queueName: string, workerId: string): Promise<Job | undefined> {
+export async function claimNextJob(queueName, workerId) {
   return db.transaction(async (trx) => {
     const queue = await findQueueByName(queueName);
 
@@ -90,11 +63,8 @@ export async function claimNextJob(queueName: string, workerId: string): Promise
       throw new Error(`Queue not found: ${queueName}`);
     }
 
-    const job = await trx<Job>("jobs")
-      .where({
-        queue_id: queue.id,
-        status: "pending"
-      })
+    const job = await trx("jobs")
+      .where({ queue_id: queue.id, status: "pending" })
       .andWhere("run_at", "<=", trx.fn.now())
       .orderBy("priority", "desc")
       .orderBy("created_at", "asc")
@@ -106,7 +76,7 @@ export async function claimNextJob(queueName: string, workerId: string): Promise
       return undefined;
     }
 
-    const [lockedJob] = await trx<Job>("jobs")
+    const [lockedJob] = await trx("jobs")
       .where({ id: job.id })
       .update({
         status: "running",
@@ -127,9 +97,9 @@ export async function claimNextJob(queueName: string, workerId: string): Promise
   });
 }
 
-export async function markJobSucceeded(jobId: string, workerId: string): Promise<void> {
+export async function markJobSucceeded(jobId, workerId) {
   await db.transaction(async (trx) => {
-    await trx<Job>("jobs").where({ id: jobId, locked_by: workerId }).update({
+    await trx("jobs").where({ id: jobId, locked_by: workerId }).update({
       status: "succeeded",
       locked_by: null,
       locked_until: null,
@@ -146,13 +116,13 @@ export async function markJobSucceeded(jobId: string, workerId: string): Promise
   });
 }
 
-export async function markJobFailed(job: Job, workerId: string, error: Error): Promise<void> {
+export async function markJobFailed(job, workerId, error) {
   await db.transaction(async (trx) => {
     const nextAttempts = job.attempts + 1;
     const shouldRetry = nextAttempts < job.max_attempts;
     const retryDelaySeconds = Math.min(300, 2 ** Math.max(0, nextAttempts - 1));
 
-    await trx<Job>("jobs").where({ id: job.id, locked_by: workerId }).update({
+    await trx("jobs").where({ id: job.id, locked_by: workerId }).update({
       status: shouldRetry ? "pending" : "dead",
       attempts: nextAttempts,
       locked_by: null,
@@ -173,8 +143,8 @@ export async function markJobFailed(job: Job, workerId: string, error: Error): P
   });
 }
 
-export async function recoverExpiredJobs(): Promise<number> {
-  return db<Job>("jobs")
+export async function recoverExpiredJobs() {
+  return db("jobs")
     .where({ status: "running" })
     .andWhere("locked_until", "<", db.fn.now())
     .update({
